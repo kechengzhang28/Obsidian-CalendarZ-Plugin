@@ -1,69 +1,37 @@
-/**
- * Configuration options for SettingGroup component
- */
-export interface SettingGroupConfig {
-	/** Group title/heading text */
-	title: string;
-	/** Additional CSS class names for the group container */
-	className?: string;
+import { Setting } from "obsidian";
+import type { SettingDefinitionItem } from "obsidian";
+
+export type SettingsTarget = HTMLElement | SettingDefinitionItem[];
+
+interface SettingRow {
+	name: string;
+	desc: string | DocumentFragment;
+	render: (setting: Setting) => void;
 }
 
-/**
- * Reusable setting group component
- * Creates a container with heading and content area for settings
- *
- * Provides consistent styling and structure for grouping related settings.
- * The content area can be accessed via getContentEl() to add individual settings.
- *
- * @example
- * ```typescript
- * const group = new SettingGroup({ title: 'Basic Settings' });
- * group.render(container);
- *
- * const contentEl = group.getContentEl();
- * if (contentEl) {
- *   new Setting(contentEl)
- *     .setName('Option')
- *     .addToggle(toggle => toggle.setValue(true));
- * }
- * ```
- */
+/** Builds the same settings rows for the legacy tab and the searchable tab. */
 export class SettingGroup {
-	/** Container element for settings content */
-	private contentEl: HTMLElement | null = null;
-	/** Group container element */
-	private container: HTMLElement | null = null;
+	private readonly addRow: (row: SettingRow) => void;
 
-	/**
-	 * Creates a new SettingGroup
-	 * @param config - Group configuration
-	 */
-	constructor(private config: SettingGroupConfig) {}
+	constructor(target: SettingsTarget, title: string) {
+		if (Array.isArray(target)) {
+			const items: SettingRow[] = [];
+			if (title) target.push({ type: "group", heading: title, items });
+			this.addRow = row => (title ? items : target).push(row);
+			return;
+		}
 
-	/**
-	 * Renders the setting group into the given container
-	 * Creates the group structure with heading and content area
-	 * @param container - Parent element to render into
-	 */
-	render(container: HTMLElement): void {
-		const groupEl = container.createDiv({
-			cls: this.config.className || "setting-group",
-		});
-
-		// Create heading
-		const headingEl = groupEl.createDiv({ cls: "setting-item-heading" });
-		headingEl.createDiv({ text: this.config.title, cls: "setting-item-name" });
-
-		// Create content container
-		this.contentEl = groupEl.createDiv({ cls: "setting-items" });
-		this.container = groupEl;
+		const groupEl = target.createDiv({ cls: "setting-group" });
+		if (title) new Setting(groupEl).setName(title).setHeading();
+		const contentEl = groupEl.createDiv({ cls: "setting-items" });
+		this.addRow = row => {
+			const setting = new Setting(contentEl).setName(row.name).setDesc(row.desc);
+			row.render(setting);
+		};
 	}
 
-	/**
-	 * Gets the content element for adding settings
-	 * @returns The content container element, or null if not rendered
-	 */
-	getContentEl(): HTMLElement | null {
-		return this.contentEl;
+	add(name: string, desc: string | DocumentFragment, render: (setting: Setting) => void): void {
+		const row = { name, desc, render };
+		this.addRow(row);
 	}
 }

@@ -1,19 +1,17 @@
 import type { PluginLike } from "../../core/types";
 import type { MonthFormat, TitleFormat, WeekStart } from "../../core/types";
 import { SettingGroup } from "../ui/SettingGroup";
+import type { SettingsTarget } from "../ui/SettingGroup";
 import { DropdownSettingRenderer, ToggleSettingRenderer } from "../ui/SettingRenderer";
 import { createSettingHandler, ts, topt, getSectionTitle } from "../settingUtils";
 
 /**
  * Renders basic settings (month format, title format, week start).
- * @param containerEl - Container element
+ * @param target - Settings destination
  * @param plugin - Plugin instance
  */
-export function renderBasicSettings(containerEl: HTMLElement, plugin: PluginLike): void {
-	const group = new SettingGroup({ title: getSectionTitle(plugin, "basic") });
-	group.render(containerEl);
-	const contentEl = group.getContentEl();
-	if (!contentEl) return;
+export function renderBasicSettings(target: SettingsTarget, plugin: PluginLike): void {
+	const group = new SettingGroup(target, getSectionTitle(plugin, "basic"));
 
 	// Month format setting
 	const monthFormatRenderer = new DropdownSettingRenderer<MonthFormat>(plugin, {
@@ -22,7 +20,7 @@ export function renderBasicSettings(containerEl: HTMLElement, plugin: PluginLike
 		long: topt(plugin, "monthFormat", "long"),
 	});
 	const handleMonthFormatChange = createSettingHandler({ plugin, settingKey: "monthFormat" });
-	monthFormatRenderer.render(contentEl, {
+	monthFormatRenderer.render(group, {
 		name: ts(plugin, "monthFormat", "name"),
 		description: ts(plugin, "monthFormat", "description"),
 		value: plugin.settings.monthFormat,
@@ -35,7 +33,7 @@ export function renderBasicSettings(containerEl: HTMLElement, plugin: PluginLike
 		monthYear: topt(plugin, "titleFormat", "monthYear"),
 	});
 	const handleTitleFormatChange = createSettingHandler({ plugin, settingKey: "titleFormat" });
-	titleFormatRenderer.render(contentEl, {
+	titleFormatRenderer.render(group, {
 		name: ts(plugin, "titleFormat", "name"),
 		description: ts(plugin, "titleFormat", "description"),
 		value: plugin.settings.titleFormat,
@@ -48,7 +46,7 @@ export function renderBasicSettings(containerEl: HTMLElement, plugin: PluginLike
 		monday: topt(plugin, "weekStart", "monday"),
 	});
 	const handleWeekStartChange = createSettingHandler({ plugin, settingKey: "weekStart" });
-	weekStartRenderer.render(contentEl, {
+	weekStartRenderer.render(group, {
 		name: ts(plugin, "weekStart", "name"),
 		description: ts(plugin, "weekStart", "description"),
 		value: plugin.settings.weekStart,
@@ -58,7 +56,7 @@ export function renderBasicSettings(containerEl: HTMLElement, plugin: PluginLike
 	// Show week number setting
 	const showWeekNumberRenderer = new ToggleSettingRenderer(plugin);
 	const handleShowWeekNumberChange = createSettingHandler({ plugin, settingKey: "showWeekNumber" });
-	showWeekNumberRenderer.render(contentEl, {
+	showWeekNumberRenderer.render(group, {
 		name: ts(plugin, "showWeekNumber", "name"),
 		description: ts(plugin, "showWeekNumber", "description"),
 		value: plugin.settings.showWeekNumber,
@@ -68,7 +66,7 @@ export function renderBasicSettings(containerEl: HTMLElement, plugin: PluginLike
 	// Hide completed todos setting
 	const hideCompletedTodosRenderer = new ToggleSettingRenderer(plugin);
 	const handleHideCompletedTodosChange = createSettingHandler({ plugin, settingKey: "hideCompletedTodos" });
-	hideCompletedTodosRenderer.render(contentEl, {
+	hideCompletedTodosRenderer.render(group, {
 		name: ts(plugin, "hideCompletedTodos", "name"),
 		description: ts(plugin, "hideCompletedTodos", "description"),
 		value: plugin.settings.hideCompletedTodos,

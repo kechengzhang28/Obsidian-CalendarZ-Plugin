@@ -1,26 +1,24 @@
 import type { PluginLike } from "../../core/types";
 import { SettingGroup } from "../ui/SettingGroup";
+import type { SettingsTarget } from "../ui/SettingGroup";
 import { SliderSettingRenderer, NumberSettingRenderer, ToggleSettingRenderer } from "../ui/SettingRenderer";
 import { createSettingHandler, ts, getSectionTitle } from "../settingUtils";
 
 /**
  * Renders heatmap settings (max notes for brightness).
- * @param containerEl - Container element
+ * @param target - Settings destination
  * @param plugin - Plugin instance
  */
 export function renderHeatmapSettings(
-	containerEl: HTMLElement,
+	target: SettingsTarget,
 	plugin: PluginLike
 ): void {
-	const group = new SettingGroup({ title: getSectionTitle(plugin, "heatmap") });
-	group.render(containerEl);
-	const contentEl = group.getContentEl();
-	if (!contentEl) return;
+	const group = new SettingGroup(target, getSectionTitle(plugin, "heatmap"));
 
 	// Heatmap max notes setting
 	const sliderRenderer = new SliderSettingRenderer(1, 40, 1, plugin);
 	const handleHeatmapMaxNotesChange = createSettingHandler({ plugin, settingKey: "heatmapMaxNotes" });
-	sliderRenderer.render(contentEl, {
+	sliderRenderer.render(group, {
 		name: ts(plugin, "heatmapMaxNotes", "name"),
 		description: ts(plugin, "heatmapMaxNotes", "description"),
 		value: plugin.settings.heatmapMaxNotes,
@@ -30,7 +28,7 @@ export function renderHeatmapSettings(
 	// Heatmap max words setting
 	const numberRenderer = new NumberSettingRenderer(plugin, 1);
 	const handleHeatmapMaxWordsChange = createSettingHandler({ plugin, settingKey: "heatmapMaxWords" });
-	numberRenderer.render(contentEl, {
+	numberRenderer.render(group, {
 		name: ts(plugin, "heatmapMaxWords", "name"),
 		description: ts(plugin, "heatmapMaxWords", "description"),
 		value: plugin.settings.heatmapMaxWords,
@@ -40,7 +38,7 @@ export function renderHeatmapSettings(
 	// Heatmap hide date numbers setting
 	const toggleRenderer = new ToggleSettingRenderer(plugin);
 	const handleHeatmapHideDateNumbersChange = createSettingHandler({ plugin, settingKey: "heatmapHideDateNumbers" });
-	toggleRenderer.render(contentEl, {
+	toggleRenderer.render(group, {
 		name: ts(plugin, "heatmapHideDateNumbers", "name"),
 		description: ts(plugin, "heatmapHideDateNumbers", "description"),
 		value: plugin.settings.heatmapHideDateNumbers,

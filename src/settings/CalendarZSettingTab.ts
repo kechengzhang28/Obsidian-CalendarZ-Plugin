@@ -1,5 +1,7 @@
-import {App, Plugin, PluginSettingTab} from "obsidian";
+import {App, Plugin, PluginSettingTab, requireApiVersion} from "obsidian";
+import type { SettingDefinitionItem } from "obsidian";
 import type { PluginLike } from "../core/types";
+import type { SettingsTarget } from "./ui/SettingGroup";
 import {renderLanguageSettings} from "./modules/language";
 import {renderBasicSettings} from "./modules/basic";
 import {renderStatisticsSettings} from "./modules/statistics";
@@ -28,22 +30,34 @@ export class CalendarZSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	/**
-	 * Renders all settings sections into the container.
-	 * Called when the settings tab is opened or refreshed.
-	 */
+	/** Renders the settings tab on Obsidian versions before 1.13. */
 	display(): void {
+		this.renderLegacySettings();
+	}
+
+	private renderLegacySettings(): void {
 		const {containerEl} = this;
 		containerEl.empty();
+		this.buildSettings(containerEl, () => this.renderLegacySettings());
+	}
 
-		renderLanguageSettings(containerEl, this.plugin, () => this.display());
-		renderBasicSettings(containerEl, this.plugin);
-		renderStatisticsSettings(containerEl, this.plugin, this.app);
-		renderDotsSettings(containerEl, this.plugin);
-		renderHeatmapSettings(containerEl, this.plugin);
-		renderClickSettings(containerEl, this.plugin);
-		renderWeekNoteSettings(containerEl, this.plugin);
-		renderMonthNoteSettings(containerEl, this.plugin);
-		renderYearNoteSettings(containerEl, this.plugin);
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		const definitions: SettingDefinitionItem[] = [];
+		this.buildSettings(definitions, () => {
+			if (requireApiVersion("1.13.0")) this.update();
+		});
+		return definitions;
+	}
+
+	private buildSettings(target: SettingsTarget, refreshDisplay: () => void): void {
+		renderLanguageSettings(target, this.plugin, refreshDisplay);
+		renderBasicSettings(target, this.plugin);
+		renderStatisticsSettings(target, this.plugin, this.app);
+		renderDotsSettings(target, this.plugin);
+		renderHeatmapSettings(target, this.plugin);
+		renderClickSettings(target, this.plugin);
+		renderWeekNoteSettings(target, this.plugin);
+		renderMonthNoteSettings(target, this.plugin);
+		renderYearNoteSettings(target, this.plugin);
 	}
 }

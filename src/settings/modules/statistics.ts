@@ -3,6 +3,7 @@ import type { PluginLike } from "../../core/types";
 import { IgnoredFoldersModal } from "../../ui/modals/IgnoredFoldersModal";
 import type { DateSource, DisplayMode, StatisticsType } from "../../core/types";
 import { SettingGroup } from "../ui/SettingGroup";
+import type { SettingsTarget } from "../ui/SettingGroup";
 import {
 	DropdownSettingRenderer,
 	TextSettingRenderer,
@@ -13,19 +14,16 @@ import { DEFAULTS, DISPLAY_MODE, DATE_SOURCE, STATISTICS_TYPE } from "../../core
 
 /**
  * Renders statistics settings (display mode, dot threshold, date source, etc.).
- * @param containerEl - Container element
+ * @param target - Settings destination
  * @param plugin - Plugin instance
  * @param app - Obsidian App instance
  */
 export function renderStatisticsSettings(
-	containerEl: HTMLElement,
+	target: SettingsTarget,
 	plugin: PluginLike,
 	app: App
 ): void {
-	const group = new SettingGroup({ title: getSectionTitle(plugin, "statistics") });
-	group.render(containerEl);
-	const contentEl = group.getContentEl();
-	if (!contentEl) return;
+	const group = new SettingGroup(target, getSectionTitle(plugin, "statistics"));
 
 	// Display mode setting
 	const displayModeRenderer = new DropdownSettingRenderer<DisplayMode>(plugin, {
@@ -37,7 +35,7 @@ export function renderStatisticsSettings(
 		plugin,
 		settingKey: "displayMode",
 	});
-	displayModeRenderer.render(contentEl, {
+	displayModeRenderer.render(group, {
 		name: ts(plugin, "displayMode", "name"),
 		description: ts(plugin, "displayMode", "description"),
 		value: plugin.settings.displayMode,
@@ -53,7 +51,7 @@ export function renderStatisticsSettings(
 		plugin,
 		settingKey: "statisticsType",
 	});
-	statisticsTypeRenderer.render(contentEl, {
+	statisticsTypeRenderer.render(group, {
 		name: ts(plugin, "statisticsType", "name"),
 		description: ts(plugin, "statisticsType", "description"),
 		value: plugin.settings.statisticsType,
@@ -67,7 +65,7 @@ export function renderStatisticsSettings(
 		[DATE_SOURCE.BOTH]: topt(plugin, "dateSource", "both"),
 	});
 	const handleDateSourceChange = createSettingHandler({ plugin, settingKey: "dateSource" });
-	dateSourceRenderer.render(contentEl, {
+	dateSourceRenderer.render(group, {
 		name: ts(plugin, "dateSource", "name"),
 		description: ts(plugin, "dateSource", "description"),
 		value: plugin.settings.dateSource,
@@ -80,7 +78,7 @@ export function renderStatisticsSettings(
 		plugin,
 		settingKey: "dateFieldName",
 	});
-	dateFieldNameRenderer.render(contentEl, {
+	dateFieldNameRenderer.render(group, {
 		name: ts(plugin, "dateFieldName", "name"),
 		description: ts(plugin, "dateFieldName", "description"),
 		value: plugin.settings.dateFieldName,
@@ -93,7 +91,7 @@ export function renderStatisticsSettings(
 		plugin,
 		settingKey: "filenameDateFormat",
 	});
-	filenameDateFormatRenderer.render(contentEl, {
+	filenameDateFormatRenderer.render(group, {
 		name: ts(plugin, "filenameDateFormat", "name"),
 		description: ts(plugin, "filenameDateFormat", "description"),
 		value: plugin.settings.filenameDateFormat,
@@ -107,7 +105,7 @@ export function renderStatisticsSettings(
 		await plugin.saveSettings();
 		plugin.refreshView();
 	};
-	ignoredFoldersRenderer.render(contentEl, {
+	ignoredFoldersRenderer.render(group, {
 		name: ts(plugin, "ignoredFolders", "name"),
 		description: ts(plugin, "ignoredFolders", "description"),
 		buttonText: ts(plugin, "ignoredFolders", "manageButton"),
