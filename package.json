@@ -23,7 +23,7 @@
 		"eslint-plugin-obsidianmd": "^0.2.9",
 		"globals": "14.0.0",
 		"jiti": "2.6.1",
-		"obsidian": "^1.12.3",
+		"obsidian": "1.13.0",
 		"picomatch": "^4.0.4",
 		"svelte": "^5.55.4",
 		"svelte-check": "^4.4.6",
@@ -37,6 +37,7 @@
 		"obsidian-daily-notes-interface": "^0.9.4"
 	},
 	"overrides": {
+		"moment": "2.31.0",
 		"obsidian-daily-notes-interface": {
 			"obsidian": "$obsidian"
 		}

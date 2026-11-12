@@ -1,26 +1,24 @@
 import type { PluginLike } from "../../core/types";
 import { SettingGroup } from "../ui/SettingGroup";
+import type { SettingsTarget } from "../ui/SettingGroup";
 import { SliderSettingRenderer, NumberSettingRenderer } from "../ui/SettingRenderer";
 import { createSettingHandler, ts, getSectionTitle } from "../settingUtils";
 
 /**
  * Renders dots chart settings (dot threshold).
- * @param containerEl - Container element
+ * @param target - Settings destination
  * @param plugin - Plugin instance
  */
 export function renderDotsSettings(
-	containerEl: HTMLElement,
+	target: SettingsTarget,
 	plugin: PluginLike
 ): void {
-	const group = new SettingGroup({ title: getSectionTitle(plugin, "dots") });
-	group.render(containerEl);
-	const contentEl = group.getContentEl();
-	if (!contentEl) return;
+	const group = new SettingGroup(target, getSectionTitle(plugin, "dots"));
 
 	// Dot threshold setting (for note count mode)
 	const sliderRenderer = new SliderSettingRenderer(1, 10, 1, plugin);
 	const handleDotThresholdChange = createSettingHandler({ plugin, settingKey: "dotThreshold" });
-	sliderRenderer.render(contentEl, {
+	sliderRenderer.render(group, {
 		name: ts(plugin, "dotThreshold", "name"),
 		description: ts(plugin, "dotThreshold", "description"),
 		value: plugin.settings.dotThreshold,
@@ -30,7 +28,7 @@ export function renderDotsSettings(
 	// Dot word threshold setting (for word count mode)
 	const numberRenderer = new NumberSettingRenderer(plugin, 1);
 	const handleDotWordThresholdChange = createSettingHandler({ plugin, settingKey: "dotWordThreshold" });
-	numberRenderer.render(contentEl, {
+	numberRenderer.render(group, {
 		name: ts(plugin, "dotWordThreshold", "name"),
 		description: ts(plugin, "dotWordThreshold", "description"),
 		value: plugin.settings.dotWordThreshold,
