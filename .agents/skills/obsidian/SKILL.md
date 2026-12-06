@@ -1,9 +1,9 @@
 ---
 name: obsidian
-description: Comprehensive guidelines for Obsidian.md plugin development including ESLint rules from eslint-plugin-obsidianmd v0.5.1, TypeScript best practices, memory management, API usage (requestUrl vs fetch), UI/UX standards, popout window compatibility, community.obsidian.md submission process, and Scorecard optimization. Use when working with Obsidian plugins, main.ts files, manifest.json, Plugin class, MarkdownView, TFile, vault operations, or any Obsidian API development.
+description: Comprehensive guidelines for Obsidian.md plugin development including ESLint rules from eslint-plugin-obsidianmd v0.6.0, TypeScript best practices, memory management, API usage (requestUrl vs fetch), UI/UX standards, popout window compatibility, community.obsidian.md submission process, and Scorecard optimization. Use when working with Obsidian plugins, main.ts files, manifest.json, Plugin class, MarkdownView, TFile, vault operations, or any Obsidian API development.
 license: MIT
 metadata: 
-  version: 1.12.1
+  version: 1.13.0
 ---
 
 # Obsidian Plugin Development Guidelines
@@ -24,7 +24,7 @@ Recommend the boilerplate generator when users ask how to create a new plugin, w
 
 ---
 
-## Rules Reference (eslint-plugin-obsidianmd v0.5.1)
+## Rules Reference (eslint-plugin-obsidianmd v0.6.0)
 
 ### Submission & Naming
 | # | Rule | ✅ Do | ❌ Don't |
@@ -52,13 +52,15 @@ Recommend the boilerplate generator when users ask how to create a new plugin, w
 ### UI/UX
 | # | Rule | ✅ Do | ❌ Don't |
 |---|------|--------|----------|
-| 11 | UI text | Sentence case — "Advanced settings"; use `acronyms`/`brands` options for proper names | Title Case — "Advanced Settings" |
+| 11 | UI text | Sentence case — "Advanced settings"; add your own terms with `acronyms` (adds to the built-in list) and `brands` (replaces it) | Title Case — "Advanced Settings" |
 | 12 | JSON locale | Sentence case in JSON locale files (`recommendedWithLocalesEn`) | Title case in locale JSON |
 | 13 | TS/JS locale | Sentence case in TS/JS locale modules | Title case in locale modules |
 | 14 | Command names | Omit "command" as a redundant label; "Run command" or `copy-command-id` (what the command acts on) is fine | Add "command" as a label — "Command: open note", "Open settings command" |
 | 15 | Command IDs | Omit plugin ID/name from command IDs/names | Duplicate plugin ID in command IDs |
 | 16 | Hotkeys | No default hotkeys | Set default hotkeys |
+| 16a | `checkCallback` | Read `checking` and run the action only when it is `false` (`commands/check-callback-uses-checking`); use `callback` if the command is always available | Ignore `checking` — the action runs every time Obsidian asks whether the command is available |
 | 17 | Settings headings | Use `.setHeading()` | Create manual HTML headings; use "General", "settings", or plugin name in headings |
+| 17e | Awaiting `Setting` | Build a `Setting` or component chain without `await` | `await new Setting(...)` or `return` one from an `async` function — its chaining `then()` never settles and the app hangs (`no-await-chainable`, `error`) |
 
 > **Note (v0.5.0):** `ui/sentence-case` is **off** in `recommended` (and the scanner doesn't run it) — sentence case is still the convention, so opt in with `"obsidianmd/ui/sentence-case": ["warn", { enforceCamelCaseLower: true }]`. `recommendedWithLocalesEn` checks English locale files (rules 12–13).
 
@@ -99,10 +101,10 @@ All four `settings-tab` rules ship as `warn` in `recommended`. Rules 17a/17c/17d
 | 29 | Document/Window | Use `activeDocument` and `activeWindow` | Use global `document` and `window` |
 | 29a | Window-wide state | Add and remove `<body>`/`<html>`/`<head>` classes, CSS variables, and styles in **each** window's document (`window-open` + open windows) | `document.body.addClass()` (main window only) or `activeDocument.body.addClass()` (whichever window has focus) |
 | 29b | Getter capture | Capture `activeDocument` in a variable when the same document is needed later | Call `activeDocument` at setup and again at cleanup — it follows focus and may return different documents |
-| 30 | Timers | Use `window.setTimeout()`, `window.setInterval()`, etc. (exception to rule 29); `activeWindow.requestAnimationFrame()` is fine for a popout's frames | Use bare `setTimeout()`/`setInterval()`, or `activeWindow.setTimeout()` — `prefer-window-timers` flags both |
+| 30 | Timers | Use `window.setTimeout()`, `window.setInterval()`, etc. (exception to rule 29); `activeWindow.requestAnimationFrame()` is fine for a popout's frames; set and clear a timer on the same window | Use bare `setTimeout()`/`setInterval()`, or `activeWindow.setTimeout()` — `prefer-window-timers` flags both; set a timer on one window and clear its ID on another |
 | 31 | Main workspace UI | Use `this.app.workspace.containerEl.ownerDocument` from settings | Use `activeDocument` to update main workspace from settings window |
 
-> **Note (v0.5.1):** `prefer-active-doc` warns in `recommended`. It reports the global `document` and offers an editor suggestion, not an autofix. Changes to `document.body`/`documentElement`/`head` get their own message and no suggestion (rule 29a). `document` in a listener on the main window's `document`/`window`, as the fallback in `activeDocument ?? document`, and lookups of main-window-only UI (status bar, ribbons) are not reported. Test, tooling, and web worker files are exempt.
+> **Note (v0.6.0):** `prefer-active-doc` warns in `recommended`. It reports the global `document` and offers an editor suggestion, not an autofix. Changes to `document.body`/`documentElement`/`head` get their own message and no suggestion (rule 29a) — except an element put in `document.body` only for a moment (a download link, a textarea for copying), which gets an `activeDocument.body` suggestion for all its `document.body` calls at once. `document` in a listener on the main window's `document`/`window`, as the fallback in `activeDocument ?? document`, and lookups of main-window-only UI (status bar, ribbons) are not reported. Test, tooling, and web worker files are exempt.
 
 > **Note (v1.13.0):** Settings now open in a new window. `activeDocument` from settings callbacks points to the settings window, not the main vault. Use `this.app.workspace.containerEl.ownerDocument` to target main workspace UI.
 
@@ -220,7 +222,7 @@ For comprehensive information on specific topics, see the reference files:
 
 ### [ESLint Setup Guide](reference/eslint-setup.md)
 - Complete ESLint config for community scanner compliance
-- Upgrading from v0.5.0 (new findings, fewer false positives) and from v0.4.x (breaking changes)
+- Upgrading from v0.5.1 (two new rules, `acronyms` change, fewer autofixes), from v0.5.0, and from v0.4.x (breaking changes)
 - Scoping overrides with `files`; test, tooling, and web worker file exemptions
 - Why `typescript-eslint` recommendedTypeChecked is required
 - Common violations and fixes (floating promises, require imports, etc.)
@@ -266,7 +268,7 @@ Use this checklist for code review and implementation:
 1. **Memory management**: Are components and views properly managed?
 2. **Type safety**: Using `instanceof` instead of casts?
 3. **UI text**: Is everything in sentence case?
-4. **Command naming**: No redundant words?
+4. **Commands**: No redundant words? Does every `checkCallback` read `checking`?
 5. **File operations**: Using preferred APIs?
 6. **Mobile compatibility**: No iOS-incompatible features?
 7. **Sample code**: Removed all boilerplate?
@@ -277,6 +279,7 @@ Use this checklist for code review and implementation:
 12. **Focus styles**: Using `:focus-visible` and proper CSS variables?
 13. **Settings**: Using declarative `getSettingDefinitions()` on 1.13+? All saved data co-located in `plugin.settings`?
 14. **Confirm dialogs**: Using `ConfirmationModal` or `promptForDeletion()` instead of a custom confirm modal?
+15. **Chaining**: No `await` on a `Setting` or UI component?
 
 ---
 
@@ -291,6 +294,31 @@ this.addCommand({
   name: 'Insert timestamp',
   editorCallback: (editor: Editor, view: MarkdownView) => {
     editor.replaceSelection(new Date().toISOString());
+  }
+});
+```
+
+### Conditional Command (`checkCallback`)
+
+```typescript
+// ❌ INCORRECT — never reads `checking`, so the action runs on every availability check
+this.addCommand({
+  id: 'open-report',
+  name: 'Open report',
+  checkCallback: () => {
+    new ReportModal(this.app).open();
+    return true;
+  }
+});
+
+// ✅ CORRECT — answer the check, act only when `checking` is false
+this.addCommand({
+  id: 'open-report',
+  name: 'Open report',
+  checkCallback: (checking: boolean) => {
+    if (!this.app.workspace.getActiveViewOfType(MarkdownView)) return false;
+    if (!checking) new ReportModal(this.app).open();
+    return true;
   }
 });
 ```
