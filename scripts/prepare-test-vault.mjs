@@ -7,7 +7,6 @@ const projectPath = fileURLToPath(new URL("../", import.meta.url));
 const vaultPath = join(projectPath, ".misc", "calendarz-test-vault");
 const fixturesPath = join(projectPath, "test", "fixtures", "vault");
 // The test vault uses Obsidian's default config directory before the app opens it.
-// eslint-disable-next-line obsidianmd/hardcoded-config-path
 const configDirName = ".obsidian";
 const pluginPath = join(vaultPath, configDirName, "plugins", "calendarz");
 const settingsPath = join(pluginPath, "data.json");

@@ -90,7 +90,7 @@ The old `@typescript-eslint/eslint-plugin` and `@typescript-eslint/parser` (v5-7
 ### Version Requirements
 
 Versions at time of writing:
-- `eslint-plugin-obsidianmd` 0.5.1
+- `eslint-plugin-obsidianmd` 0.6.0
 - **Node.js 20.19+, 22.13+, or 24+** (Node.js 18 is no longer supported — upgrade locally and in CI)
 - `eslint` 9.19+ (flat config). `defineConfig`/`globalIgnores` from `eslint/config` need 9.22+
 - `typescript-eslint` 8.35.1+ (8.70.1+ recommended — fixes a `no-unnecessary-type-assertion` false positive on `{}` asserted to a `Record` alias)
@@ -106,6 +106,26 @@ Peer dependencies are `eslint >=9.19.0`, `typescript >=4.8.4`, and `typescript-e
 - `moduleResolution: "node"` shows a deprecation warning on 5.9+ and stops `tsc` on TypeScript 6 → use `"bundler"` for esbuild projects
 - `baseUrl` is deprecated (removed in TS 7.0) → remove if not using path aliases
 - TypeScript 6 defaults `types` to `[]`, so `eslint.config.mts` linted via `allowDefaultProject` has no Node types and `tsconfigRootDir: import.meta.dirname` is reported by `no-unsafe-assignment`. Add `"types": ["node"]` to `compilerOptions`
+
+## Upgrading from v0.5.1
+
+v0.6.0 fixes findings on correct code, and fixes and suggestions that changed what correct code does or did not compile, found by linting about 10,300 community plugins. The number of findings barely changes (about 0.2% fewer). The only config change you may need is for `acronyms`.
+
+| Change | What to do |
+|--------|------------|
+| `ui/sentence-case`, `ui/sentence-case-json`, `ui/sentence-case-locale-module`: `acronyms` **adds to** the built-in acronyms instead of replacing them | Drop built-in acronyms you listed again only to add one. If you used `acronyms` to leave some built-in ones out, add `replaceDefaultAcronyms: true` — see [ui-ux.md](ui-ux.md#enforce-sentence-case-for-ui-text) |
+| New rule `no-await-chainable` (`error`, TypeScript files, needs type information) | Remove `await` from a `Setting` or UI component chain, and don't `return` one from an `async` function — it never settles and the app hangs. See [ui-ux.md](ui-ux.md#dont-await-a-setting-or-ui-component) |
+| New rule `commands/check-callback-uses-checking` (`warn`) | Read `checking` in every `checkCallback`/`editorCheckCallback` and act only when it is `false`, or switch to `callback`/`editorCallback`. See [ui-ux.md](ui-ux.md#checkcallback-must-read-checking) |
+| `--fix` changes less: `prefer-window-timers` on an `activeWindow` timer whose ID is kept or cleared, `prefer-instanceof` on a value that may be null behind a type assertion, `prefer-create-el` on a call with comments in its arguments are now suggestions | After `eslint --fix`, resolve the remaining findings by hand or accept the editor suggestion — see [Fixes vs. suggestions](#fixes-vs-suggestions-v0x) |
+| `no-global-this`/`prefer-window-timers` give no fix or suggestion where TypeScript has narrowed `window` (e.g. the `else` of `if ("requestIdleCallback" in window)`) | Rewrite by hand; the old fix didn't compile (TS2339) |
+| `settings-tab/no-problematic-settings-headings` reports "General" or plugin-name headings only at the top of the tab | Delete disable comments on lower "General" headings — they are now unused |
+| `prefer-active-doc` offers `activeDocument.body` for an element put in `document.body` only for a moment (download link, copy textarea) | Accept the suggestion; it moves the element's `appendChild()` **and** `removeChild()`/`remove()` together |
+| `worker.ts` (any extension) is treated as web worker code, like `*.worker.ts` | Delete overrides you added for it |
+| Test files and tool configs get the Node globals; every `.cjs` file gets `module`/`exports` | Delete `globals.node` overrides and `no-undef` disables for `jest.config.js`, `release.config.cjs`, scripts |
+| `no-nodejs-modules` reports `require?.('fs')` (the bundle's `require` exists on mobile) and a `require()` in a `try` whose `catch` always rethrows | Use `window.require?.('fs')` or a `Platform.isDesktop` guard; handle the error in the `catch` instead of rethrowing |
+| `prefer-file-manager-trash-file` reports `vault.delete(file, force)` with a non-literal `force` | Use `this.app.fileManager.trashFile(file)` |
+
+New findings are rare: besides the two new rules, `no-unsupported-api` now reports `activeDocument || document` and `if (activeDocument)` below 0.15.0 (only `typeof activeDocument` checks a global that may not exist), and a used `duplicateLeaf()` result below 0.13.8. It also recognizes more guards: `app.secretStorage?.getSecret(…)`, `?? null` fallbacks, a renamed or namespaced `requireApiVersion()`, and a `readonly` field set from it.
 
 ## Upgrading from v0.5.0
 
@@ -311,7 +331,9 @@ The recommended config exempts test, tooling and worker files from the rules abo
 
 - **Test files** — `**/*.{test,tests,spec,specs,e2e,setup,testing}.*`, `**/testUtils*`, anything under `test/`, `tests/`, `__tests__/`, `mocks/`, `__mocks__/`, `e2e/`, `e2e-tests/`, `test-helpers/`, `test_helpers/`, `test-support/`, `test-utils/`, `test_utils/`, top-level `automation/` or `test-vault/`, test runner setup files (`**/test-setup.*`, `**/setupTests.*`, `**/global-setup.*`, `**/*-global-setup.*`), and `wdio.conf.*`, `playwright.config.*`.
 - **Tooling files** (v0.5.1) — configs named after their tool (`eslint.config.*`, `vite.config.*`, `vitest.config.*`, `jest.config.*`, `rollup.config.*`, `esbuild.config.*`, `webpack.config.*`, `svelte.config.*`, `postcss.config.*`, `tailwind.config.*`, and others; also `vitest.*.config.*` and `.eslintrc.*`/`.prettierrc.*`), `esbuild.*`, `version-bump.*`, and anything under `scripts/`. A plugin's own `config.ts` or `settings.config.ts` is **not** a tooling file.
-- **Web worker files** — `**/*.worker.*`, `**/*-worker.*`, `**/*_worker.*` (v0.5.1), and anything under `workers/`. Worker globals replace the browser/Obsidian ones.
+- **Web worker files** — `**/worker.*` (v0.6.0), `**/*.worker.*`, `**/*-worker.*`, `**/*_worker.*` (v0.5.1), and anything under `workers/` (not `worker/`, which may hold the main-thread code that starts the worker). Worker globals replace the browser/Obsidian ones.
+
+Since v0.6.0, test and tooling files also get the **Node globals** (`process`, `__dirname`, `module`), even in a plugin that isn't desktop-only, and every `.cjs` file gets `module` and `exports` — so `module.exports` in `jest.config.js` or `release.config.cjs` is no longer reported by `no-undef`.
 
 | Rule | Test & tooling files | Worker files |
 |------|---------------------|--------------|
@@ -397,21 +419,34 @@ import obsidianmd from "eslint-plugin-obsidianmd";
 
 With `ruleConfigs` instead of `configs.recommended`, you must declare Obsidian globals (`activeDocument`, `activeWindow`, `createEl`, `sleep`, etc.) yourself; test, tooling, and worker files are not exempted (and `rule-custom-message` keeps `no-console` there); third-party plugins (`@microsoft/sdl`, `import`, `no-unsanitized`, `depend`, `eslint-comments`) are not included; and `manifest.json`/`LICENSE` need their own blocks (`language: "json/json"` with `@eslint/json` 2.x, and `language: "obsidianmd/plain-text"`). Most users should stick with `configs.recommended`.
 
-### Default severities (v0.5.1)
+### Default severities (v0.6.0)
 
 Most Obsidian rules are **`warn`** (warnings are publicly visible on your Scorecard, so fix them too). These are the exceptions:
 
 | Severity | Rules |
 |----------|-------|
-| **`error`** | `detach-leaves`, `no-forbidden-elements`, `no-misused-promises`, `no-plugin-as-component`, `no-sample-code`, `no-static-styles-assignment`, `no-unsupported-api`, `no-view-references-in-plugin`, `platform`, `regex-lookbehind`, `rule-custom-message`, `sample-names`, `settings-tab/no-manual-html-headings`, `settings-tab/no-problematic-settings-headings` |
+| **`error`** | `detach-leaves`, `no-await-chainable` (v0.6.0), `no-forbidden-elements`, `no-misused-promises`, `no-plugin-as-component`, `no-sample-code`, `no-static-styles-assignment`, `no-unsupported-api`, `no-view-references-in-plugin`, `platform`, `regex-lookbehind`, `rule-custom-message`, `sample-names`, `settings-tab/no-manual-html-headings`, `settings-tab/no-problematic-settings-headings` |
 | **`off`** | `ui/sentence-case` (opt in manually) |
-| **`warn`** | everything else — `commands/*`, `editor-drop-paste`, `hardcoded-config-path`, `no-global-this`, `no-nodejs-modules`†, `no-tfile-tfolder-cast`, `object-assign`, `prefer-abstract-input-suggest`, `prefer-active-doc`, `prefer-create-el`, `prefer-file-manager-trash-file`, `prefer-get-language`, `prefer-instanceof`, `prefer-window-timers`, `validate-license`, `validate-manifest`, `vault/iterate`, all four `settings-tab/*` declarative rules, and (in `recommendedWithLocalesEn`) the two locale sentence-case rules |
+| **`warn`** | everything else — `commands/*` (including `commands/check-callback-uses-checking`, v0.6.0), `editor-drop-paste`, `hardcoded-config-path`, `no-global-this`, `no-nodejs-modules`†, `no-tfile-tfolder-cast`, `object-assign`, `prefer-abstract-input-suggest`, `prefer-active-doc`, `prefer-create-el`, `prefer-file-manager-trash-file`, `prefer-get-language`, `prefer-instanceof`, `prefer-window-timers`, `validate-license`, `validate-manifest`, `vault/iterate`, all four `settings-tab/*` declarative rules, and (in `recommendedWithLocalesEn`) the two locale sentence-case rules |
 
 † `no-nodejs-modules` reads your `manifest.json`: it reports nothing when `"isDesktopOnly": true` (only a literal `true` counts). Override with the `isDesktopOnly` option.
 
-### Fixes vs. suggestions (v0.5.x)
+### Fixes vs. suggestions (v0.x)
 
 `--fix` applies a rewrite only where it can't break type-checking. Elsewhere the same rewrite is an **editor suggestion** (💡) — review and apply it in your editor; `--fix` never applies suggestions. Rules that only reported now offer suggestions: `prefer-active-doc`, `prefer-file-manager-trash-file`, `prefer-get-language`, `object-assign`, `vault/iterate`, the `commands/*` rules, and `no-default-hotkeys`. Suggestions that need a newer Obsidian than your `minAppVersion` are not offered (`activeDocument` 0.15.0, `instanceOf()` 0.15.3, `getFileByPath()` 1.5.7, `trashFile()` 1.6.6, `getLanguage()` 1.8.7). Where no `minAppVersion` is known, `prefer-instanceof` and `prefer-create-el` still fix, and the suggestion names the version it needs. Renaming a command ID breaks users' hotkeys, `executeCommandById()` calls, `obsidian://` URIs, and other plugins that use the old ID — think before accepting that suggestion.
+
+v0.6.0 moves more rewrites from `--fix` to suggestions, because they changed what correct code does: an `activeWindow` timer whose ID is kept or cleared (`prefer-window-timers`), an `instanceof` check on a value that may be `null` behind a cast (`prefer-instanceof` — the fix turned a `false` check into one that throws), a call with comments inside its arguments (`prefer-create-el`, `prefer-instanceof`), and a timer or `globalThis` in a function the file turns into a string for an inline worker. Where TypeScript has narrowed `window`, `no-global-this` and `prefer-window-timers` offer nothing. `settings-tab/no-problematic-settings-headings` no longer removes a heading below the top of the tab. Expect a few more findings left after `eslint --fix`.
+
+❌ **INCORRECT** — assuming `--fix` resolved everything, and committing:
+```bash
+npx eslint . --fix && git commit -am "lint"
+```
+
+✅ **CORRECT** — re-run without `--fix` and resolve what's left (apply 💡 suggestions in your editor):
+```bash
+npx eslint . --fix
+npx eslint .
+```
 
 ### Why type-aware linting matters (now bundled)
 
@@ -751,7 +786,7 @@ The rule reports only the bare global `document` — not `window`, `window.docum
 
 Not reported (v0.5.1): `document` in a listener on the main window's `document` or `window` (it handles that window's events, so its `document` is right), `document` as the fallback to `activeDocument` (`activeDocument ?? document`), `document` listed with other documents (`[document, ...popoutDocs]`), and lookups of UI only the main window has (`status-bar`, `workspace-ribbon`, `side-dock-ribbon`, `mod-left-split`, `mod-right-split`).
 
-**State of the whole window (v0.5.1).** A change to the main window's `<body>`, `<html>`, or `<head>` — a class, attribute, CSS variable, or appended `<style>` — is reported with its own message and **no suggestion**. `activeDocument` would change whichever window has focus, so a class added in one window could be removed from another and left behind. Apply the change, and undo it, in every window's document:
+**State of the whole window (v0.5.1).** A lasting change to the main window's `<body>`, `<html>`, or `<head>` — a class, attribute, CSS variable, or appended `<style>` — is reported with its own message and **no suggestion**. `activeDocument` would change whichever window has focus, so a class added in one window could be removed from another and left behind. Apply the change, and undo it, in every window's document:
 
 ```typescript
 // Bad — main window only; popouts never get the class
@@ -784,6 +819,25 @@ onunload() {
 ```
 
 Prefer a scoped class on your own container (`this.containerEl.addClass(...)`) when the styling only affects your view — then no window-wide state is needed.
+
+**An element in `<body>` for a moment (v0.6.0).** An element the code appends to `document.body` and also removes — a download link, a textarea for copying text — is not window-wide state. The rule offers `activeDocument.body` and rewrites **every** `document.body` call for that element at once (`appendChild()` with `removeChild()`/`contains()`, even in a `finally`), so it is added to and removed from the same window. Moving only the `appendChild()` threw `NotFoundError` from the `removeChild()` in a popout. Capture the document once:
+
+```typescript
+// Bad — main window only; or, after a partial rewrite, appended to one window and removed from another
+const a = document.createElement('a');
+a.href = url; a.download = name;
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+
+// Good — one document for the whole lifetime of the element
+const doc = activeDocument;
+const a = doc.body.createEl('a', { href: url, attr: { download: name } });
+a.click();
+a.remove();
+```
+
+An element that is never removed, and anything put in `document.head`, are still reported as window-wide state.
 
 `document.createElement()` and the other calls `prefer-create-el` reports are left to that rule in type-checked TypeScript files, so they aren't reported twice.
 
@@ -820,7 +874,19 @@ private timer: NodeJS.Timeout = setTimeout(save, 1000);
 private timer: number = window.setTimeout(save, 1000);
 ```
 
-No fix is offered where `window` is shadowed (e.g. a Playwright page named `window`) or after a check showing the code may run without a window (`typeof window === "undefined"`).
+No fix is offered where `window` is shadowed (e.g. a Playwright page named `window`) or after a check showing the code may run without a window (`typeof window === "undefined"`). Since v0.6.0, neither is offered where TypeScript has narrowed `window` to a type without the timer — the `else` of `if ("requestIdleCallback" in window)`, or code after `if ("requestIdleCallback" in window) return;` — because `window.setTimeout()` there doesn't compile (TS2339). `no-global-this` behaves the same.
+
+**Set and clear on the same window (v0.6.0).** A timer ID belongs to the window that set it. `activeWindow.setTimeout()` whose ID is kept (`this.id = activeWindow.setInterval(…)`) and `activeWindow.clearTimeout(id)`/`clearInterval(id)` now get a **suggestion**, not an autofix: fixing only one side left the timer set on one window and cleared on another, so it might never be cleared. Accept the suggestion for the set and the clear together. A timer whose ID nothing can keep — `new Promise((resolve) => activeWindow.setTimeout(resolve, ms))` — is still fixed.
+
+```typescript
+// Bad — after a partial fix: set on the main window, cleared on whichever window has focus
+this.poll = window.setInterval(refresh, 5000);
+activeWindow.clearInterval(this.poll);
+
+// Good — both on window
+this.poll = window.setInterval(refresh, 5000);
+window.clearInterval(this.poll);
+```
 
 ### Obsidian Events callback typing
 
@@ -962,7 +1028,15 @@ if (Platform.isDesktop) {
 }
 ```
 
-Also counted as guarded: the `else` of `if (!Platform.isDesktop)`, the right side of `Platform.isDesktop && …` or `!Platform.isDesktop || …`, and code after an early exit such as `if (!Platform.isDesktop) return;` anywhere before the call (v0.5.1; it was first statement only). `Platform.isDesktopApp`, `!Platform.isMobile`, and `!Platform.isMobileApp` count as `Platform.isDesktop` (v0.5.1). Type-only imports (`import type { Stats } from 'fs'`) are not reported. v0.5.0 also reports `window.require('fs')`, `activeWindow.require('fs')`, `export … from 'fs'`, and `import fs = require('fs')`. v0.5.1 doesn't report a `require()` or awaited `import()` in a `try` with a `catch`, an optional call (`window.require?.('fs')`), or `.d.ts` files.
+Also counted as guarded: the `else` of `if (!Platform.isDesktop)`, the right side of `Platform.isDesktop && …` or `!Platform.isDesktop || …`, and code after an early exit such as `if (!Platform.isDesktop) return;` anywhere before the call (v0.5.1; it was first statement only). `Platform.isDesktopApp`, `!Platform.isMobile`, and `!Platform.isMobileApp` count as `Platform.isDesktop` (v0.5.1). Type-only imports (`import type { Stats } from 'fs'`) are not reported. v0.5.0 also reports `window.require('fs')`, `activeWindow.require('fs')`, `export … from 'fs'`, and `import fs = require('fs')`. v0.5.1 doesn't report a `require()` or awaited `import()` in a `try` with a `catch`, an optional call (`window.require?.('fs')`), or `.d.ts` files. Since v0.6.0, a `try` whose `catch` always rethrows is **not** a guard, an early exit in a `switch` case guards the rest of that case, and a bare `require?.('fs')` is reported — the bundle's own `require` exists on mobile too, so only `window.require?.('fs')` is safe:
+
+```typescript
+// Bad — bundle's require exists on mobile; throws for a Node.js module
+const fs = require?.('fs');
+
+// Good — only the desktop app puts require on the global object
+const fs = window.require?.('fs') as typeof import('fs') | undefined;
+```
 
 ### Restricted HTTP/util imports (use Obsidian built-ins)
 
@@ -1165,7 +1239,7 @@ The range `>=7 <11.0.1` matches only the vulnerable versions, so ESLint 9's own 
 
 For an existing project, add the override, then reinstall from scratch so the lockfile picks it up: `rm -rf node_modules package-lock.json && npm install`. Other package managers: pnpm uses `"pnpm": { "overrides": { "minimatch@>=7 <11.0.1": "^11.0.5" } }`; Yarn uses `"resolutions": { "minimatch": "^11.0.5" }`, which applies to every copy, including ESLint 9's `minimatch` 3.x — run `npx eslint .` afterwards to confirm it still works.
 
-Verified with `eslint-plugin-obsidianmd` 0.5.1, `typescript-eslint` 8.72.1, and ESLint 9.39.5 (2026-11-06): `npm audit` reports 0 vulnerabilities, and type-aware rules and `allowDefaultProject` (the code in `typescript-estree` that uses `minimatch`) still work.
+Verified with `eslint-plugin-obsidianmd` 0.6.0, `typescript-eslint` 8.72.2, and ESLint 9.39.5 (2026-11-14): `npm audit` reports 0 vulnerabilities, and type-aware rules and `allowDefaultProject` (the code in `typescript-estree` that uses `minimatch`) still work.
 
 **When to remove it.** The override forces a major version past the range the toolchain declares, so delete it (and the `"//"` note) as soon as upstream no longer needs it. Check both chains:
 
