@@ -2,9 +2,7 @@
 
 A visual calendar plugin for Obsidian with heatmap & dots tracking for your daily notes.
 
-I love [obsidian-calendar-plugin](https://github.com/liamcain/obsidian-calendar-plugin), but the last update was 4 years ago, and I want some new features.
-
-So, I made a new calendar plugin, CalendarZ.
+CalendarZ was inspired by [Obsidian Calendar](https://github.com/liamcain/obsidian-calendar-plugin).
 
 ## Features
 
@@ -51,10 +49,16 @@ So, I made a new calendar plugin, CalendarZ.
 - **Ignored Folders**: Exclude specific folders from note statistics
 - **Week Numbers**: Optionally display week numbers on the left side of the calendar
 
+## Installation
+
+CalendarZ requires Obsidian 1.12.3 or later on desktop.
+
+In Obsidian, open **Settings → Community plugins → Browse**, search for **CalendarZ**, then select **Install** and **Enable**. [CalendarZ in the Obsidian Community directory](https://community.obsidian.md/plugins/calendarz)
+
 ## Usage
 
-- **Settings → Community Plugins → CalendarZ** → **Open Calendar View**
-- Use the Command Palette (`Ctrl/Cmd + P`) and search for "CalendarZ: Open Calendar"
+- Open **Settings → CalendarZ** and select **Open** next to **Open calendar view**.
+- In the command palette (`Ctrl/Cmd + P`), run **CalendarZ: Open CalendarZ view**.
 
 ## Supported Languages
 
@@ -64,7 +68,7 @@ So, I made a new calendar plugin, CalendarZ.
 
 ## Contributing
 
-Issues and Pull Requests are welcome!
+Issues and pull requests are welcome. See the [contributing guide](CONTRIBUTING.md) for setup and testing.
 
 ## Special Thanks
 

@@ -2,10 +2,12 @@
 
 ## Development Setup
 
+Use Node.js 22.13 or later in the 22.x series and npm.
+
 ```bash
 git clone https://github.com/kechengzhang28/Obsidian-CalendarZ-Plugin.git
 cd Obsidian-CalendarZ-Plugin
-npm install
+npm ci
 ```
 
 ### Build
@@ -25,10 +27,13 @@ After editing the plugin, run `npm run test:vault` again and reload CalendarZ. I
 
 The sample notes live in `test/fixtures/vault`. Open the generated vault at `.misc/calendarz-test-vault` for testing. Git ignores that vault, and rebuilding preserves its notes and settings. To start over, close the test vault, move the generated folder aside, and run `npm run test:vault` again.
 
-### Lint
+### Lint and type-check
+
+Run these checks from the repository root.
 
 ```bash
 npm run lint
+npm run check
 ```
 
 ## Adding a New Language
@@ -65,7 +70,7 @@ src/
 
 ## Pull Requests
 
-- Run `npm run lint` and `npm run build` before submitting.
+- Run `npm run build`, `npm run lint`, and `npm run check` before submitting.
 - Keep changes focused and minimal.
 - Follow existing code style and conventions.
 - Follow the [Obsidian Developer Policies](https://docs.obsidian.md/Developer+policies) and [Plugin Guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).

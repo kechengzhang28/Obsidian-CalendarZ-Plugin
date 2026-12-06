@@ -3,22 +3,20 @@
 ## Project overview
 
 - Target: Obsidian Community Plugin (TypeScript → bundled JavaScript).
-- Entry point: `main.ts` compiled to `main.js` and loaded by Obsidian.
-- Required release artifacts: `main.js`, `manifest.json`, and optional `styles.css`.
+- Entry point: `src/main.ts` compiled to `main.js` and loaded by Obsidian.
+- Required release artifacts: `main.js`, `manifest.json`, and `styles.css`.
 
 ## Environment & tooling
 
-- Node.js: use current LTS (Node 18+ recommended).
-- **Package manager: npm** (required for this sample - `package.json` defines npm scripts and dependencies).
-- **Bundler: esbuild** (required for this sample - `esbuild.config.mjs` and build scripts depend on it). Alternative bundlers like Rollup or webpack are acceptable for other projects if they bundle all external dependencies into `main.js`.
+- Use Node.js 22.13 or later in the 22.x series to match the release workflow.
+- Use npm and the scripts in `package.json`.
+- Use esbuild with `esbuild.config.mjs` to bundle the plugin.
 - Types: `obsidian` type definitions.
-
-**Note**: This sample project has specific technical dependencies on npm and esbuild. If you're creating a plugin from scratch, you can choose different tools, but you'll need to replace the build configuration accordingly.
 
 ### Install
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Dev (watch)
@@ -35,10 +33,9 @@ npm run build
 
 ## Linting
 
-- To use eslint install eslint from terminal: `npm install -g eslint`
-- To use eslint to analyze this project use this command: `eslint main.ts`
-- eslint will then create a report with suggestions for code improvement by file and line number.
-- If your source code is in a folder, such as `src`, you can use eslint with this command to analyze all files in that folder: `eslint ./src/`
+- Run `npm run lint` from the repository root. It uses the pinned dependencies and `eslint.config.mts` to check source code and project metadata.
+- Run `npm run lint -- --max-warnings 0` when the check should fail on warnings.
+- Run `npm run check` for Svelte and TypeScript diagnostics.
 
 ## File & folder conventions
 
@@ -73,18 +70,15 @@ npm run build
   - `minAppVersion`  
   - `description`  
   - `isDesktopOnly` (boolean)  
-  - Optional: `author`, `authorUrl`, `fundingUrl` (string or map)
+  - `author`
+  - Optional: `authorUrl`, `fundingUrl` (string or map)
 - Never change `id` after release. Treat it as stable API.
 - Keep `minAppVersion` accurate when using newer APIs.
-- Canonical requirements are coded here: https://github.com/obsidianmd/obsidian-releases/blob/master/.github/workflows/validate-plugin-entry.yml
+- See the [official manifest reference](https://docs.obsidian.md/manifest) for field requirements.
 
 ## Testing
 
-- Manual install for testing: copy `main.js`, `manifest.json`, `styles.css` (if any) to:
-  ```
-  <Vault>/.obsidian/plugins/<plugin-id>/
-  ```
-- Reload Obsidian and enable the plugin in **Settings → Community plugins**.
+- Run `npm run test:vault` to build and copy the plugin into the isolated test vault. Follow the [test vault setup](CONTRIBUTING.md#test-in-obsidian).
 
 ## Commands & settings
 
@@ -95,10 +89,9 @@ npm run build
 
 ## Versioning & releases
 
-- Bump `version` in `manifest.json` (SemVer) and update `versions.json` to map plugin version → minimum app version.
-- Create a GitHub release whose tag exactly matches `manifest.json`'s `version`. Do not use a leading `v`.
-- Attach `manifest.json`, `main.js`, and `styles.css` (if present) to the release as individual assets.
-- After the initial release, follow the process to add/update your plugin in the community catalog as required.
+- Use a semantic version tag that exactly matches `manifest.json` and has no leading `v`.
+- Pushing the tag triggers the workflow that creates a draft release with `manifest.json`, `main.js`, and `styles.css`.
+- See the [release and review process](docs/Development.md#release-and-review) for version compatibility and the Obsidian Community preview scan.
 
 ## Security, privacy, and compliance
 
