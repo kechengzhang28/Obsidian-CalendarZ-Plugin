@@ -2,81 +2,42 @@
 
 ![Translation](img/translate.svg) **English** · [简体中文](README.zh-CN.md)
 
-A visual calendar plugin for Obsidian with heatmap & dots tracking for your daily notes.
+**See your writing activity and open your notes from one Obsidian calendar.** Spot busy days with dots or a heatmap, check which days still have open tasks, and jump to the daily, weekly, monthly, or yearly note you need.
 
-CalendarZ was inspired by [Obsidian Calendar](https://github.com/liamcain/obsidian-calendar-plugin).
+![CalendarZ showing the same month in calendar-only, dots, and heatmap modes](img/display.png)
 
-## Features
+## Quick start
 
-### Visual Note Tracking
+CalendarZ runs on desktop Obsidian 1.12.3 or later.
 
-![Display Modes](img/display.png)
+1. Go to **Settings → Community plugins → Browse**, search for **CalendarZ**, then select **Install** and **Enable**. [Open CalendarZ in the Community directory](https://community.obsidian.md/plugins/calendarz)
+2. In the command palette, run **CalendarZ: Open CalendarZ view**. You can also go to **Settings → CalendarZ** and select **Open** next to **Open calendar view**.
+3. In **Settings → CalendarZ**, choose a **Display mode** and a **Date source** to match how you organize your notes.
 
-- **Heatmap Mode**: Display varying color intensities based on note count or word count, giving you an instant overview of your writing activity
-- **Dots Mode**: Each dot represents a configurable number of notes or words, providing a clean visual representation of daily output
-- **None Mode**: Clean calendar view focused purely on date navigation
+## Choose a calendar view
 
-### Flexible Date Recognition
+| Display mode | What you’ll see |
+| --- | --- |
+| **None** | A calendar for navigating by date, with note statistics hidden. |
+| **Dots** | Dots on each date. Set how many notes or words each dot represents. |
+| **Heatmap** | Shading that gets stronger as the note count or word count increases. |
 
-- **YAML Frontmatter**: Extract dates from note frontmatter with customizable field names
-- **Filename Parsing**: Parse dates from filenames, supporting various date formats
-- **Both YAML and Filename**: Automatically detect and use dates from both sources
+Count notes by a date in their YAML properties, by a date in their filename, or by both. For example, if your notes already have a `created` property, use it as the date field. You can exclude folders from the counts.
 
-### Periodic Note Integration
+Task markers show whether a date still has open tasks. You can hide markers on dates where all tasks are complete.
 
-- **Daily Notes**: Click any date to open or create the corresponding daily note
-- **Weekly Notes**: Enable weekly notes and click week numbers to create or open weekly notes
-- **Monthly Notes**: Enable monthly notes and click month headers to create or open monthly notes
-- **Yearly Notes**: Enable yearly notes and click year headers to create or open yearly notes
-- **Customizable Naming**: Configure naming formats for all note types (e.g., `YYYY-[W]WW`, `YYYY-MM`, `YYYY`)
-- **Template Support**: Use templates and custom folder paths for all periodic note types
-- **Confirmation Prompt**: Optional confirmation before creating new notes to prevent accidental creation
+## Open or create a note
 
-### Todo Status Indicators
+- **Daily** — Click a date after enabling Obsidian’s **Daily notes** core plugin.
+- **Weekly** — Enable weekly notes and **Show week numbers**, then click a week number.
+- **Monthly or yearly** — Enable the corresponding note type, then click the month or year in the calendar header.
 
-- Visual indicators show todo completion status on calendar dates
-- Quickly identify dates with pending or completed todos at a glance
-- Option to hide completed todos for a cleaner view
+Configure folders, templates, and filename formats such as `YYYY-[W]WW` for weekly notes, `YYYY-MM` for monthly notes, and `YYYY` for yearly notes. You can also ask CalendarZ to confirm before creating a note.
 
-### Statistics Options
-
-- **Note Count**: Track the number of notes per day
-- **Word Count**: Track total word count per day
-
-### Customization
-
-- **Week Start**: Sunday or Monday
-- **Month Display Format**: Numeric, short, or long format
-- **Title Format**: Year-Month or Month-Year order
-- **Ignored Folders**: Exclude specific folders from note statistics
-- **Week Numbers**: Optionally display week numbers on the left side of the calendar
-
-## Installation
-
-CalendarZ requires Obsidian 1.12.3 or later on desktop.
-
-In Obsidian, open **Settings → Community plugins → Browse**, search for **CalendarZ**, then select **Install** and **Enable**. [CalendarZ in the Obsidian Community directory](https://community.obsidian.md/plugins/calendarz)
-
-## Usage
-
-- Open **Settings → CalendarZ** and select **Open** next to **Open calendar view**.
-- In the command palette (`Ctrl/Cmd + P`), run **CalendarZ: Open CalendarZ view**.
-
-## Supported Languages
-
-- **English** (en-US)
-- **简体中文** (zh-CN)
-- **Português Brasileiro** (pt-BR)
+The calendar can start on Sunday or Monday. You can adjust the month format, the order of the month and year, and whether week numbers are shown.
 
 ## Contributing
 
 Issues and pull requests are welcome. See the [contributing guide](CONTRIBUTING.md) for setup and testing.
 
-## Special Thanks
-
-- [liamcain](https://github.com/liamcain) for the [obsidian-calendar-plugin](https://github.com/liamcain/obsidian-calendar-plugin).
-- All the contributors who have helped me improve this plugin.
-
-***
-
-If you find this plugin helpful, please consider giving it a ⭐️
+Thanks to [liamcain’s Obsidian Calendar](https://github.com/liamcain/obsidian-calendar-plugin) for the inspiration and to everyone who has contributed to CalendarZ.
