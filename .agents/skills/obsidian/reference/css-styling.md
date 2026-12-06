@@ -47,7 +47,7 @@ element.style.color = '';
 }
 ```
 
-Rationale: Move all styles to CSS for better theme/snippet adaptability. Use Obsidian's CSS variables for theme consistency. This rule is an `error` and, for new submissions, a hard error in the scanner. v0.5.0 checks `setCssStyles()`/`setCssProps()` too. Since v0.5.1 it reports only properties with a fixed value (a computed value like `` `${y}px` `` is allowed), reports at that property rather than at the call — move an `eslint-disable-next-line` above a multi-line call to the property — and allows `style.setProperty('--name', …)` with any value. `setCssStyles()` and `setCssProps()` need `minAppVersion` 1.1.7, which `no-unsupported-api` checks since v0.5.1.
+Rationale: Move all styles to CSS for better theme/snippet adaptability. Use Obsidian's CSS variables for theme consistency. This rule is an `error` and, for new submissions, a hard error in the scanner. v0.5.0 checks `setCssStyles()`/`setCssProps()` too. Since v0.5.1 it reports only properties with a fixed value (a computed value like `` `${y}px` `` is allowed), reports at that property rather than at the call — move an `eslint-disable-next-line` above a multi-line call to the property — and allows `style.setProperty('--name', …)` with any value. `setCssStyles()` and `setCssProps()` need `minAppVersion` 1.1.7, which `no-unsupported-api` checks since v0.5.1. Since v0.6.0, with type information, it reports a `style` object only when its type is an element's `CSSStyleDeclaration` (or can't be told, such as `any`) — a plugin's own `settings.style.theme = 'compact'` is not reported.
 
 ---
 

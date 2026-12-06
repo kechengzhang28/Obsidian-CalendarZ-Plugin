@@ -137,6 +137,7 @@ Rule: `obsidianmd/prefer-file-manager-trash-file`
 ❌ **INCORRECT**:
 ```typescript
 await this.app.vault.trash(file, system);
+await this.app.vault.delete(file, isFolder);   // gone for good, whatever `force` is (reported since v0.6.0)
 ```
 
 ✅ **CORRECT**:
@@ -144,7 +145,7 @@ await this.app.vault.trash(file, system);
 await this.app.fileManager.trashFile(file);
 ```
 
-Rationale: `fileManager.trashFile()` handles additional cleanup like backlinks.
+Rationale: `fileManager.trashFile()` handles additional cleanup like backlinks and follows the user's "Deleted files" setting (needs `minAppVersion` 1.6.6). Since v0.6.0 the rule also reports `vault.delete(file, force)` with a non-literal `force`, and branches that differ only in `force` — `force` only lets `delete()` remove a non-empty folder; it doesn't make the deletion recoverable. `delete()` gets no suggestion.
 
 ---
 

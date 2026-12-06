@@ -1,6 +1,6 @@
 # Community Plugin Scanner
 
-> **Last verified:** 2026-11-06, against `eslint-plugin-obsidianmd` v0.5.1.
+> **Last verified:** 2026-11-14, against `eslint-plugin-obsidianmd` v0.6.0.
 > The scanner is new and under active development. This file is the single source of truth for scanner behavior — when the scanner changes, update this file. Other docs link here rather than duplicating.
 
 The community.obsidian.md scanner analyzes every plugin release and publishes the results as a [Scorecard](#scorecard-system). For the ESLint configuration that satisfies it, see [eslint-setup.md](eslint-setup.md). For the submission process itself, see [submission.md](submission.md).
@@ -9,7 +9,7 @@ The community.obsidian.md scanner analyzes every plugin release and publishes th
 
 The scanner runs a configuration built on `eslint-plugin-obsidianmd`'s `recommended` config, so a single `...obsidianmd.configs.recommended` reproduces most of it locally. It bundles:
 
-1. **`eslint-plugin-obsidianmd`** — 42 Obsidian-specific rules (DOM safety, command naming, platform APIs, popout window compatibility, declarative settings, etc.)
+1. **`eslint-plugin-obsidianmd`** — 44 Obsidian-specific rules (DOM safety, command naming, platform APIs, popout window compatibility, declarative settings, etc.)
 2. **`typescript-eslint` recommended type-checked** — Standard type-aware TypeScript rules (`no-floating-promises`, `restrict-template-expressions`, `no-unnecessary-type-assertion`, etc.), with `@typescript-eslint/no-misused-promises` swapped for `obsidianmd/no-misused-promises` (Obsidian's chaining `then` on `Setting`/components isn't treated as a Promise)
 3. **Security & hygiene plugins** — `@microsoft/eslint-plugin-sdl` and `no-unsanitized` (DOM injection), `eslint-plugin-depend` (replaceable dependencies, checked against `package.json`), `eslint-plugin-import`, and `eslint-comments` (disable-directive discipline).
 

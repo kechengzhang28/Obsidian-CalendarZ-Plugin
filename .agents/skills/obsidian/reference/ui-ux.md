@@ -45,13 +45,24 @@ Configuration options:
 ```javascript
 'obsidianmd/ui/sentence-case': ['warn', {
   brands: ['Obsidian', 'GitHub'],      // Preserve brand names (replaces the built-in list)
-  acronyms: ['API', 'URL', 'HTML'],    // Preserve acronyms (replaces the built-in list)
+  acronyms: ['TTRPG'],                 // Extra acronyms (adds to the built-in list since v0.6.0)
   enforceCamelCaseLower: true,         // Flag CamelCase words like "AutoReveal"
   allowAutoFix: true,                  // Let --fix rewrite the text (no fix without it)
 }]
 ```
 
-> **`brands` and `acronyms` replace the built-in lists** (which include `Obsidian`, `GitHub`, `URL`, `PDF`) rather than adding to them — list every brand and acronym your UI text uses.
+> **`brands` replaces the built-in list** (which includes `Obsidian` and `GitHub`) — list every brand your UI text uses. **`acronyms` adds to the built-in list** (`API`, `URL`, `PDF`, `URI`, `UTC`, `ISO`, `RGB`, `MCP`, and more) since v0.6.0, so list only the ones it lacks. Set `replaceDefaultAcronyms: true` to replace the built-in acronyms, as `acronyms` did through v0.5.1.
+>
+> ❌ Upgrading to v0.6.0 with `acronyms` meant to leave out some built-in ones — they are now added back:
+> ```javascript
+> { acronyms: ['API', 'URL'] }   // through v0.5.1: only these two
+> ```
+> ✅ Keep the old behavior explicitly:
+> ```javascript
+> { acronyms: ['API', 'URL'], replaceDefaultAcronyms: true }
+> ```
+>
+> Since v0.6.0 the rule also keeps words that keep a capital in English: the pronoun "I", weekdays, months, languages ("Translate to Japanese"), key names ("Press Enter"), letter ranges ("Name (A-Z)"), and, in the default `loose` mode, words in capitals that are not listed acronyms. `ignoreWords` applies to the parts of a hyphenated word ("Dataview-powered"). An `ignoreRegex` that is not a valid regular expression is a configuration error.
 
 Applies to:
 - `.setName()`, `.setDesc()`, `.setText()`, `.setTitle()`
@@ -75,7 +86,7 @@ The sentence-case rule may flag text that intentionally contains uppercase words
 ✅ **CORRECT** — configure the rule with your project's terms:
 ```javascript
 'obsidianmd/ui/sentence-case': ['warn', {
-  acronyms: ['TTRPG', 'API', 'URL', 'HTML'],
+  acronyms: ['TTRPG'],  // the built-in API, URL, HTML, … stay (v0.6.0+)
   brands: [
     'Style Settings',
     'TTRPG Tools - Controls',
@@ -84,7 +95,7 @@ The sentence-case rule may flag text that intentionally contains uppercase words
 }]
 ```
 
-- **`acronyms`** — uppercase abbreviations that should stay uppercase (e.g., `API`, `URL`, `TTRPG`)
+- **`acronyms`** — uppercase abbreviations that should stay uppercase, in addition to the built-in ones (e.g., `TTRPG`)
 - **`brands`** — proper names that should preserve their exact casing (e.g., plugin names like `Style Settings`, `Dataview`)
 
 When a plugin references other plugins or well-known tools in its UI text, add those names to `brands` rather than rewriting them to sentence case.
@@ -201,7 +212,7 @@ this.addCommand({
 });
 ```
 
-Rationale: Commands are already listed as commands. Since v0.5.1 these rules report "command" only as a redundant label — after a separator or in brackets at the start or end ("Command: open note"), or as the last word after a name that reads without it ("Open settings command").
+Rationale: Commands are already listed as commands. Since v0.5.1 these rules report "command" only as a redundant label — after a separator or in brackets at the start or end ("Command: open note"), or as the last word after a name that reads without it ("Open settings command"). Since v0.6.0, "command" as the last word after only a space, where it is the noun the command acts on ("Create slash command", "Edit shell command"), is not reported, and `no-command-in-command-id` reports a last "command" in the ID (`create-slash-command`) only where the name does without the word.
 
 ---
 
@@ -227,7 +238,7 @@ this.addCommand({
 });
 ```
 
-Rationale: Obsidian automatically namespaces commands with the plugin ID. Since v0.5.1, `no-plugin-id-in-command-id` reports the plugin ID only where it **starts** the command ID: `show-calendar-view` in a plugin with id `calendar` names what the command acts on and is fine. Accepting a rename suggestion breaks users' hotkeys, `executeCommandById()` calls, `obsidian://` URIs, and other plugins that use the old ID — only rename before the first release.
+Rationale: Obsidian automatically namespaces commands with the plugin ID. Since v0.6.0, a name that starts with the plugin name as a word of the sentence, followed by a lowercase word ("Zoom in" in a plugin named "Zoom"), is not reported, nor is its ID (`zoom-in`). Since v0.5.1, `no-plugin-id-in-command-id` reports the plugin ID only where it **starts** the command ID: `show-calendar-view` in a plugin with id `calendar` names what the command acts on and is fine. Accepting a rename suggestion breaks users' hotkeys, `executeCommandById()` calls, `obsidian://` URIs, and other plugins that use the old ID — only rename before the first release.
 
 ---
 
@@ -305,6 +316,43 @@ Rationale:
 - Use `checkCallback` for conditional execution (command only shows when available)
 - Use `editorCallback` for editor-dependent commands
 
+### `checkCallback` Must Read `checking`
+Rule: `obsidianmd/commands/check-callback-uses-checking` (`warn`, v0.6.0)
+
+Obsidian calls `checkCallback` and `editorCheckCallback` with `checking` set to `true` to ask whether the command is available — for example while the command palette is open. A callback that never reads `checking` runs its action on every check.
+
+❌ **INCORRECT**:
+```typescript
+this.addCommand({
+  id: 'format-selection',
+  name: 'Format selection',
+  checkCallback: () => {
+    const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+    if (!view) return false;
+    view.editor.replaceSelection(view.editor.getSelection().toUpperCase());  // runs on every check
+    return true;
+  }
+});
+```
+
+✅ **CORRECT**:
+```typescript
+this.addCommand({
+  id: 'format-selection',
+  name: 'Format selection',
+  checkCallback: (checking: boolean) => {
+    const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+    if (!view) return false;
+    if (!checking) {
+      view.editor.replaceSelection(view.editor.getSelection().toUpperCase());
+    }
+    return true;
+  }
+});
+```
+
+If the command is always available, use `callback` or `editorCallback` instead of a `checkCallback` that ignores `checking`. Not reported: a callback passed by name or defined elsewhere, a destructured first parameter, or one that reads `arguments`.
+
 ---
 
 ## Settings & Configuration
@@ -327,7 +375,7 @@ Rationale: Use Obsidian's built-in heading API for consistency. Since v0.5.1 the
 ---
 
 ### No Problematic Settings Headings
-Rule: `obsidianmd/settings-tab/no-problematic-settings-headings` (auto-fixable)
+Rule: `obsidianmd/settings-tab/no-problematic-settings-headings` (auto-fixable at the top of the tab)
 
 ❌ **INCORRECT**:
 ```typescript
@@ -365,6 +413,43 @@ Rationale: Avoid redundant words in settings headings:
 - Don't use the plugin name as the heading (already shown in settings tab title)
 
 Since v0.5.1 "settings" and "options" match as whole words only, and "General" or the plugin name are reported only when they are the whole heading apart from "settings"/"options" — so "Inline Numerals" in a plugin named Numerals is fine.
+
+Since v0.6.0 a "General" or plugin-name heading is reported only at the **top** of the tab, where nothing comes before it in `display()` (a heading right after an unconditional `this.containerEl.empty()` counts as the top). Lower down — a "General" section after an "Appearance" one — it starts a section of its own, and removing it would merge that section's settings into the one above. The plugin name is compared whole: for "Style Settings", a "Style" heading is fine. "settings" or "options" as what a verb acts on ("Export and import settings", "Reset all settings") is not reported.
+
+---
+
+### Don't Await a `Setting` or UI Component
+Rule: `obsidianmd/no-await-chainable` (`error`, v0.6.0; needs type information)
+
+`Setting` and the UI components (`ButtonComponent`, `TextComponent`, `ToggleComponent`, and every other `BaseComponent` subclass) have a `then(cb)` for chaining: it calls `cb` with the object and returns the object. That makes them thenables, so `await` treats them as promises — and resolution calls `then` again, forever. The `await` never settles and the app stops responding. `@typescript-eslint/await-thenable` doesn't catch it, because the objects *are* thenables. `tsc` reports it as TS1062, but esbuild skips type-checking, so a build without `tsc` ships it — the rule also catches it there.
+
+❌ **INCORRECT**:
+```typescript
+async display(): Promise<void> {
+  await new Setting(this.containerEl)          // never settles
+    .setName('Name')
+    .addText((text) => text.setValue(this.plugin.settings.name));
+}
+
+async function makeButton(el: HTMLElement): Promise<ButtonComponent> {
+  return new ButtonComponent(el);              // returning one from an async function hangs too
+}
+```
+
+✅ **CORRECT**:
+```typescript
+display(): void {
+  new Setting(this.containerEl)
+    .setName('Name')
+    .addText((text) => text.setValue(this.plugin.settings.name));
+}
+
+function makeButton(el: HTMLElement): ButtonComponent {
+  return new ButtonComponent(el);
+}
+```
+
+Also reported: `Setting | undefined` and your own subclasses of `Setting`/`BaseComponent`. Not reported: a class that declares its own `then`, and returning a component from a function that isn't `async`.
 
 ---
 
