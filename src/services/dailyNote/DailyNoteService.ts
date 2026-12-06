@@ -14,6 +14,10 @@ import type { CalendarZSettings } from "../../core/types";
 import type { I18n } from "../../i18n";
 import { formatDate } from "../../utils/date/formatter";
 
+// Obsidian exports a callable Moment factory, but its namespace type loses the
+// call signature when TypeScript enables esModuleInterop.
+const toDailyNoteDate = moment as typeof moment & ((date: Date) => Parameters<typeof getDailyNote>[0]);
+
 /**
  * Service for daily note operations.
  * Integrates with the core Daily Notes plugin to find and create daily notes.
@@ -35,7 +39,7 @@ export class DailyNoteService {
 		if (!appHasDailyNotesPluginLoaded()) return null;
 
 		const allDailyNotes = getAllDailyNotes();
-		const existingNote = getDailyNote(moment(date), allDailyNotes);
+		const existingNote = getDailyNote(toDailyNoteDate(date), allDailyNotes);
 		if (!existingNote) return null;
 
 		const file = this.app.vault.getFileByPath(existingNote.path);
@@ -67,7 +71,7 @@ export class DailyNoteService {
 				return;
 			}
 
-			const file = await createDailyNoteInterface(moment(date));
+			const file = await createDailyNoteInterface(toDailyNoteDate(date));
 			if (file) {
 				await this.setDateFrontmatter(file, date, settings.dateFieldName);
 				await this.app.workspace.openLinkText(file.path, "", false);
