@@ -19,13 +19,8 @@ export default tseslint.config(
 			},
 			parserOptions: {
 				projectService: {
-					allowDefaultProject: [
-						'eslint.config.js',
-						'manifest.json'
-					]
-				},
-				tsconfigRootDir: import.meta.dirname,
-				extraFileExtensions: ['.json']
+					allowDefaultProject: ['eslint.config.mts', 'scripts/prepare-test-vault.mjs']
+				}
 			},
 		},
 	},
@@ -35,7 +30,6 @@ export default tseslint.config(
 		"dist",
 		".misc/",
 		"esbuild.config.mjs",
-		"eslint.config.js",
 		"version-bump.mjs",
 		"versions.json",
 		"main.js",
