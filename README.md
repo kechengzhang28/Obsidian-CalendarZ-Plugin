@@ -1,5 +1,7 @@
 # CalendarZ
 
+![Translation](img/translate.svg) **English** · [简体中文](README.zh-CN.md)
+
 A visual calendar plugin for Obsidian with heatmap & dots tracking for your daily notes.
 
 CalendarZ was inspired by [Obsidian Calendar](https://github.com/liamcain/obsidian-calendar-plugin).
